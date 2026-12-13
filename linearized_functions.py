@@ -84,8 +84,6 @@ def apply_A(t,x):
 
 # Linearized measurement equation (set up to measure a batch of states at once)
 def apply_C(t,x):
-    print(x.shape)
-    print(C(t).shape)
     return np.einsum("ji...,i...->j...", C(t), x) 
 
 
@@ -96,7 +94,7 @@ def apply_C(t,x):
 
 # Linearized DT F matrix around nominal trajectory (F~ in the slides)
 def F(t):
-    return np.eye((N,N)) + dt * A(t)
+    return np.eye(N) + dt * A(t)
 
 # Linearized DT G matrix around nominal trajectory (G~ in the slides)
 def G(t):

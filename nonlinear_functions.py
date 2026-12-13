@@ -15,7 +15,7 @@ v_g_range = (-3, 3)
 v_a_range = (-10,20)
 
 # Nominal inputs
-u_nom = [2.0, -PI/18, 12.0, PI/25]
+u_nom = np.asarray([2.0, -PI/18, 12.0, PI/25])
 
 # Nominal initial value 
 x0_nom = np.asarray([10.0, 0.0, PI/2, -60.0, 0.0, -PI/2])

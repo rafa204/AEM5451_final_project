@@ -5,6 +5,7 @@ from utils import *
 from nonlinear_functions import *
 from linearized_functions import *
 
+wrap = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
 
 def main():
     n_samples = 1000
@@ -20,32 +21,30 @@ def main():
     nl_states = nl_sol.y
     nl_meas = y(nl_states)
 
-    # Get the linearized solution by propagating the perturbations through the linearized CT system
-    # assuming input perturbations = 0
-    perturb_sol = solve_ivp(apply_A, t_span, x0_perturb, t_eval=t_eval, method='RK45', rtol=1e-9, atol=1e-11)
-    perturb_states = perturb_sol.y
-    perturb_meas = apply_C(t_eval, perturb_states) 
+    # Use the linearized DT system to propagate the solutions (based on Euler integration), assuming zero input perturbations
+    x0 = x0_perturb.copy()
+    dt_perturb = [x0]
+    for t_k in t_eval[1:]:
+        x0 = F(t_k) @ x0
+        dt_perturb.append(x0)
 
-    lin_states = perturb_states + nom_trajectory
-    lin_meas = perturb_meas + nom_meas 
+    dt_perturb = np.stack(dt_perturb, 1)
+    dt_perturb_meas = apply_C(t_eval, dt_perturb) # Get DT measurements (same as CT)
+    dt_lin_states = dt_perturb + nom_trajectory
+    dt_lin_meas = dt_perturb_meas + nom_meas 
 
     # Force the range of angles to be -pi to pi 
-    nl_states[2] = np.angle(np.exp(1j*nl_states[2]))
-    nl_states[5] = np.angle(np.exp(1j*nl_states[5]))
-    nl_meas[2] = np.angle(np.exp(1j*nl_meas[2]))
-    nl_meas[0] = np.angle(np.exp(1j*nl_meas[0]))
-    lin_states[2] = np.angle(np.exp(1j*lin_states[2]))
-    lin_states[5] = np.angle(np.exp(1j*lin_states[5]))
-    lin_meas[2] = np.angle(np.exp(1j*lin_meas[2]))
-    lin_meas[0] = np.angle(np.exp(1j*lin_meas[0]))
+    for states in (nl_states, dt_lin_states):
+        states[[2, 5]] = wrap(states[[2, 5]])
+    for meas in (nl_meas, dt_lin_meas):
+        meas[[0, 2]] = wrap(meas[[0, 2]])
 
     plot_labels = [0.1, 12.4, 24.3, 100]
-
     plot_states(t_eval, nl_states, save_path="saved_results/nonlin_states.png", state_names = state_names, title = "States vs. Time, Full Nonlinear Dynamics Simulation")
     plot_states(t_eval, nl_meas, save_path="saved_results/nonlin_meas.png", state_names = meas_names, plot_labels = plot_labels, title = "Full Nonlinear Model Data Simulation")
-    plot_states(t_eval, lin_states, save_path="saved_results/linear_states.png", state_names = state_names,  title = "States vs. Time, Linearized Approximate Dynamics Simulation")
-    plot_states(t_eval, lin_meas, save_path="saved_results/linear_meas.png", state_names = meas_names, plot_labels = plot_labels, title = "Approximate Linearized Model Data Simulation")
-    plot_states(t_eval, perturb_states, save_path="saved_results/perturb_states.png", state_names = perturb_names, title = "Linearized approx Perturbations vs Time")
+    plot_states(t_eval, dt_lin_states, save_path="saved_results/DT_linear_states.png", state_names = state_names,  title = "States vs. Time, Linearized DT Approximate Dynamics Simulation")
+    plot_states(t_eval, dt_lin_meas, save_path="saved_results/DT_linear_meas.png", state_names = meas_names, plot_labels = plot_labels, title = "Approximate DT Linearized Model Data Simulation")
+    plot_states(t_eval, dt_perturb, save_path="saved_results/DT_perturb_states.png", state_names = perturb_names, title = "Linearized DT approx Perturbations vs Time")
 
 if __name__ == "__main__":
     main()
