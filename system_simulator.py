@@ -8,8 +8,8 @@ from linearized_functions import *
 wrap = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
 
 def main():
-    n_samples = 1000
     t_span = [0,100]
+    n_samples = int(round((t_span[1] - t_span[0]) / dt)) + 1 #Number of samples corresponding to the chosen dt
     t_eval = np.linspace(t_span[0],t_span[1],n_samples)
 
     x0_perturb = np.asarray([0, 1, 0, 0, 0, 0.1])
@@ -24,7 +24,7 @@ def main():
     # Use the linearized DT system to propagate the solutions (based on Euler integration), assuming zero input perturbations
     x0 = x0_perturb.copy()
     dt_perturb = [x0]
-    for t_k in t_eval[1:]:
+    for t_k in t_eval[:-1]:
         x0 = F(t_k) @ x0
         dt_perturb.append(x0)
 

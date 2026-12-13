@@ -87,7 +87,7 @@ def apply_C(t,x):
     return np.einsum("ji...,i...->j...", C(t), x) 
 
 
-# The functions below are the discrete time versions of the F, G, H matrices
+# The functions below are the discrete time versions of the A, B, C, matrices, using Euler integration
 # The input is actually a continuous time parameter t because it is more flexible this way
 # But once the time interval is discretized, we can simply pass t_k into this to get
 # F_k, G_k, H_k.
