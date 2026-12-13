@@ -5,6 +5,7 @@ from utils import *
 from nonlinear_functions import *
 from linearized_functions import *
 
+# Force the range of angles to be -pi to pi 
 wrap = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
 
 def main():
