@@ -6,14 +6,12 @@ def plot_states(t_range, x, save_path=None, state_names=None, plot_labels=None, 
     fig, ax = plt.subplots(n, 1, figsize=(8, 1.1 * n), sharex=True, squeeze=False)
     ax = ax.ravel()
 
-    # Reserve extra top margin for suptitle without shifting subplots across titled runs
     top_margin = 0.88 if title is not None else 0.95
     fig.subplots_adjust(left=0.20, right=0.96, top=top_margin, bottom=0.08, hspace=0.25)
 
     for i in range(n):
         ax[i].plot(t_range, x[i])
         ax[i].grid(True)
-        # Add vertical headroom inside each subplot so top-peak annotations don't spill above the spine
         ax[i].margins(y=0.22)
 
         if state_names is not None:
@@ -38,7 +36,6 @@ def plot_states(t_range, x, save_path=None, state_names=None, plot_labels=None, 
     ax[-1].set_xlabel("Time (secs)")
 
     if title is not None:
-        # Center title horizontally over the subplot column rather than the whole figure
         fig.suptitle(title, x=0.58, y=0.93, fontsize=14)
 
     if save_path is not None:
