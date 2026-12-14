@@ -1,5 +1,6 @@
 import numpy as np
 from numpy import cos, sin, tan, atan2
+from scipy.integrate import solve_ivp
 from utils import *
 
 L = 0.5
@@ -24,7 +25,7 @@ state_names = [r"$\xi_g$ (m)", r"$\eta_g$ (m)", r"$\theta_g$ (rads)", r"$\xi_a$ 
 perturb_names = [r"$\delta$" + s for s in state_names]
 meas_names = [r"$\gamma_{ag}$ (rads)", r"$\rho_{ga}$ (m)", r"$\gamma_{ga}$ (rads)", r"$\xi_a$ (m)", r"$\eta_a$ (m)"]
 
-# Non-linear vector field for UGV and UAV
+# Non-linear vector field for UGV and UAV, assuming nominal inputs
 def F_NL(t, x):
     xi_g, eta_g, theta_g, xi_a, eta_a, theta_a = x
     vg, phi_g, va, omega_a = u_nom
@@ -83,3 +84,12 @@ def x_nom(t):
 
     return np.stack([xi_g, eta_g, theta_g, xi_a, eta_a, theta_a])
 
+
+# Predict the solution after time t, given initial value x0 
+# This function simply propagates x0 through the non-linear system
+# assuming nominal inputs.
+def pred(t,x0):
+    t_span = [0,t]
+    t_eval = [t]
+    solution = solve_ivp(F_NL, t_span, x0, t_eval=t_eval, method='RK45', rtol=1e-9, atol=1e-11)
+    return solution.y
